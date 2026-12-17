@@ -1,0 +1,5 @@
+name: valarcycling
+
+services:
+  app:
+    build: .
