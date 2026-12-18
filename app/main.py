@@ -1,7 +1,7 @@
-import psycopg
 from fastapi import FastAPI
+from sqlalchemy import text
 
-from app.config import get_settings
+from app.db import SessionDep
 
 app = FastAPI()
 
@@ -18,10 +18,7 @@ def hola(nombre: str, km: int | None = None) -> dict[str, str]:
     return {"mensaje": f"Hola, {nombre}"}
 
 
-# --- Nuevo en el paso 3 ---
 @app.get("/salud/bd")
-def salud_bd() -> dict[str, str]:
-    settings = get_settings()
-    with psycopg.connect(settings.database_url) as conn:
-        fila = conn.execute("SELECT version()").fetchone()
-    return {"estado": "ok", "postgres": fila[0]}
+def salud_bd(session: SessionDep) -> dict[str, str]:
+    version = session.execute(text("SELECT version()")).scalar_one()
+    return {"estado": "ok", "postgres": version}
